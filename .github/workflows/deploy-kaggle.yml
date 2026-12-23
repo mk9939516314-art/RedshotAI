@@ -26,7 +26,7 @@ jobs:
         run: python -m pip install --upgrade kaggle
       - name: Configure Kaggle credentials
         env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_USERNAME: RedshotOG1
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
           test -n "$KAGGLE_USERNAME" || (echo "Missing KAGGLE_USERNAME secret" && exit 1)
