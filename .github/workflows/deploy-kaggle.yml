@@ -1,0 +1,40 @@
+name: Deploy RedshotAI to Kaggle
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "kaggle/**"
+      - ".github/workflows/deploy-kaggle.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Kaggle CLI
+        run: python -m pip install --upgrade kaggle
+      - name: Configure Kaggle credentials
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          test -n "$KAGGLE_USERNAME" || (echo "Missing KAGGLE_USERNAME secret" && exit 1)
+          test -n "$KAGGLE_KEY" || (echo "Missing KAGGLE_KEY secret" && exit 1)
+          mkdir -p ~/.kaggle
+          printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
+          chmod 600 ~/.kaggle/kaggle.json
+      - name: Push notebook and start Kaggle execution
+        run: |
+          kaggle kernels push -p kaggle
+          echo "Kaggle kernel submitted. Open https://www.kaggle.com/code/mk9939516314-art/redshotai-kaggle-llm to monitor execution."
